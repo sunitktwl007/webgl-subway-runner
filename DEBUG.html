@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Game Debug Page</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            background: #1a1a1a;
+            color: #00ff00;
+            font-family: monospace;
+            overflow-y: auto;
+        }
+        
+        .debug-section {
+            background: #0a0a0a;
+            border: 2px solid #00ff00;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 5px;
+        }
+        
+        .debug-title {
+            color: #ffff00;
+            font-weight: bold;
+            font-size: 14px;
+            margin-bottom: 10px;
+            border-bottom: 1px solid #00ff00;
+            padding-bottom: 5px;
+        }
+        
+        .debug-line {
+            padding: 5px;
+            border-left: 2px solid #00ff00;
+            padding-left: 10px;
+            margin: 3px 0;
+        }
+        
+        .success {
+            color: #00ff00;
+        }
+        
+        .error {
+            color: #ff0000;
+        }
+        
+        .warning {
+            color: #ffff00;
+        }
+        
+        .info {
+            color: #00ffff;
+        }
+        
+        button {
+            background: #00ff00;
+            color: #000;
+            border: none;
+            padding: 10px 20px;
+            margin: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            border-radius: 3px;
+        }
+        
+        button:hover {
+            background: #00cc00;
+        }
+        
+        #gameContainer {
+            height: 600px;
+            border: 2px solid #00ff00;
+            margin-top: 20px;
+            position: relative;
+        }
+        
+        #gameCanvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+        
+        #debugOutput {
+            max-height: 300px;
+            overflow-y: auto;
+            background: #000;
+            padding: 10px;
+            margin-top: 10px;
+            border: 1px solid #00ff00;
+        }
+    </style>
+</head>
+<body>
+    <h1 style="color: #ff00ff;">🎮 Infinite Runner - Debug Mode</h1>
+    
+    <div class="debug-section">
+        <div class="debug-title">Environment Check</div>
+        <div id="envCheck"></div>
+    </div>
+    
+    <div class="debug-section">
+        <div class="debug-title">DOM Elements Check</div>
+        <div id="domCheck"></div>
+    </div>
+    
+    <div class="debug-section">
+        <div class="debug-title">Quick Test Commands</div>
+        <button onclick="testConsoleLogging()">Test Console Logger</button>
+        <button onclick="testThreeJS()">Test THREE.js Library</button>
+        <button onclick="testDOMElements()">Test DOM Elements</button>
+        <button onclick="loadGameNormally()">Load Normal Game</button>
+        <button onclick="clearDebugOutput()">Clear Output</button>
+    </div>
+    
+    <div class="debug-section">
+        <div class="debug-title">Initialization Log</div>
+        <div id="debugOutput"></div>
+    </div>
+    
+    <div class="debug-section">
+        <div class="debug-title">Game Container</div>
+        <div id="gameContainer">
+            <canvas id="gameCanvas"></canvas>
+        </div>
+    </div>
+
+    <!-- Load Three.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+    <script>
+        // Debug output function
+        function debugLog(message, type = 'info') {
+            const output = document.getElementById('debugOutput');
+            const timestamp = new Date().toLocaleTimeString();
+            const className = type.toLowerCase();
+            const line = document.createElement('div');
+            line.className = className;
+            line.textContent = `[${timestamp}] ${message}`;
+            output.appendChild(line);
+            output.scrollTop = output.scrollHeight;
+            console.log(`[${type}] ${message}`);
+        }
+
+        function clearDebugOutput() {
+            document.getElementById('debugOutput').innerHTML = '';
+        }
+
+        // Environment check
+        function checkEnvironment() {
+            const envCheck = document.getElementById('envCheck');
+            
+            let html = '';
+            
+            // Check browser
+            html += `<div class="debug-line success">Browser: ${navigator.userAgent.split(' ').slice(-1)[0]}</div>`;
+            
+            // Check THREE.js
+            if (typeof THREE !== 'undefined') {
+                html += `<div class="debug-line success">THREE.js: Loaded (v${THREE.REVISION})</div>`;
+            } else {
+                html += `<div class="debug-line error">THREE.js: NOT LOADED</div>`;
+            }
+            
+            // Check WebGL
+            try {
+                const canvas = document.createElement('canvas');
+                const gl = canvas.getContext('webgl2') || canvas.getContext('webgl');
+                html += `<div class="debug-line success">WebGL: ${gl ? 'Available' : 'Not Available'}</div>`;
+            } catch (e) {
+                html += `<div class="debug-line error">WebGL: Error - ${e.message}</div>`;
+            }
+            
+            // Check localStorage
+            try {
+                localStorage.setItem('test', 'test');
+                localStorage.removeItem('test');
+                html += `<div class="debug-line success">LocalStorage: Available</div>`;
+            } catch (e) {
+                html += `<div class="debug-line warning">LocalStorage: Not available</div>`;
+            }
+            
+            envCheck.innerHTML = html;
+        }
+
+        // DOM check
+        function checkDOM() {
+            const domCheck = document.getElementById('domCheck');
+            let html = '';
+            
+            const elements = [
+                { id: 'gameCanvas', name: 'Game Canvas' },
+                { id: 'startBtn', name: 'Start Button' },
+                { id: 'settingsBtn', name: 'Settings Button' },
+                { id: 'startMenu', name: 'Start Menu' },
+                { id: 'gameHUD', name: 'Game HUD' },
+                { id: 'gameOverScreen', name: 'Game Over Screen' }
+            ];
+            
+            elements.forEach(el => {
+                const elem = document.getElementById(el.id);
+                if (elem) {
+                    html += `<div class="debug-line success">✓ ${el.name} found</div>`;
+                } else {
+                    html += `<div class="debug-line error">✗ ${el.name} NOT FOUND (id: ${el.id})</div>`;
+                }
+            });
+            
+            domCheck.innerHTML = html;
+        }
+
+        // Test functions
+        function testConsoleLogging() {
+            debugLog('Testing console logging...', 'info');
+            console.log('This is a test log');
+            console.warn('This is a test warning');
+            console.error('This is a test error');
+            debugLog('Console logging test completed', 'success');
+        }
+
+        function testThreeJS() {
+            if (typeof THREE === 'undefined') {
+                debugLog('THREE.js is NOT loaded!', 'error');
+                return;
+            }
+            
+            debugLog(`THREE.js version: ${THREE.REVISION}`, 'success');
+            debugLog('Creating test scene...', 'info');
+            
+            try {
+                const scene = new THREE.Scene();
+                const camera = new THREE.PerspectiveCamera(75, 800 / 600, 0.1, 1000);
+                const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('gameCanvas'), antialias: true });
+                
+                debugLog('Test scene created successfully', 'success');
+                debugLog('WebGL2: ' + (renderer.capabilities.isWebGL2 ? 'Yes' : 'No'), 'info');
+                debugLog('Rendering test frame...', 'info');
+                
+                // Add a test cube
+                const geometry = new THREE.BoxGeometry();
+                const material = new THREE.MeshBasicMaterial({ color: 0x00ff00 });
+                const cube = new THREE.Mesh(geometry, material);
+                scene.add(cube);
+                camera.position.z = 3;
+                
+                renderer.setSize(800, 600);
+                renderer.render(scene, camera);
+                
+                debugLog('Test render completed - you should see a green cube', 'success');
+            } catch (e) {
+                debugLog(`ERROR: ${e.message}`, 'error');
+                debugLog(`Stack: ${e.stack}`, 'error');
+            }
+        }
+
+        function testDOMElements() {
+            debugLog('Testing DOM interactions...', 'info');
+            
+            const startBtn = document.getElementById('startBtn');
+            const settingsBtn = document.getElementById('settingsBtn');
+            
+            if (!startBtn) {
+                debugLog('Start button not found in DOM!', 'error');
+                return;
+            }
+            
+            debugLog('Adding temporary click listeners...', 'info');
+            
+            const testHandler = () => {
+                debugLog('BUTTON CLICK DETECTED IN DEBUG PAGE', 'success');
+            };
+            
+            startBtn.addEventListener('click', testHandler);
+            settingsBtn && settingsBtn.addEventListener('click', testHandler);
+            
+            debugLog('Now try clicking the START GAME button below (you need to scroll to the actual game)', 'warning');
+        }
+
+        function loadGameNormally() {
+            debugLog('Loading normal game...', 'info');
+            debugLog('Redirecting to index.html...', 'info');
+            setTimeout(() => {
+                window.location.href = 'index.html';
+            }, 1000);
+        }
+
+        // Intercept all console messages
+        const originalLog = console.log;
+        const originalError = console.error;
+        const originalWarn = console.warn;
+
+        console.log = function(...args) {
+            originalLog.apply(console, args);
+            const message = args.map(a => typeof a === 'object' ? JSON.stringify(a) : String(a)).join(' ');
+            debugLog(message, 'info');
+        };
+
+        console.error = function(...args) {
+            originalError.apply(console, args);
+            const message = args.map(a => typeof a === 'object' ? JSON.stringify(a) : String(a)).join(' ');
+            debugLog(message, 'error');
+        };
+
+        console.warn = function(...args) {
+            originalWarn.apply(console, args);
+            const message = args.map(a => typeof a === 'object' ? JSON.stringify(a) : String(a)).join(' ');
+            debugLog(message, 'warning');
+        };
+
+        // Run checks on load
+        window.addEventListener('load', () => {
+            debugLog('Debug page loaded', 'success');
+            checkEnvironment();
+            checkDOM();
+            debugLog('Ready for testing', 'success');
+        });
+    </script>
+</body>
+</html>

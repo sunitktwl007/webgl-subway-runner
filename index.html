@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Infinite Runner - 3D Game</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Main Canvas for Three.js -->
+    <canvas id="gameCanvas"></canvas>
+
+    <!-- Game UI Container -->
+    <div id="uiContainer">
+        <!-- Start Menu -->
+        <div id="startMenu" class="menu active">
+            <div class="menu-content">
+                <h1 class="game-title">Infinite Runner</h1>
+                <p class="subtitle">3D Endless Adventure</p>
+                <button id="startBtn" class="btn btn-primary">START GAME</button>
+                <button id="settingsBtn" class="btn btn-secondary">SETTINGS</button>
+                <div class="stats">
+                    <div class="stat-item">
+                        <span class="stat-label">High Score</span>
+                        <span id="menuHighScore" class="stat-value">0</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Game HUD -->
+        <div id="gameHUD" class="hud hidden">
+            <div class="hud-top">
+                <div class="score-container">
+                    <span class="label">SCORE</span>
+                    <span id="scoreDisplay" class="value">0</span>
+                </div>
+                <div class="speed-container">
+                    <span class="label">SPEED</span>
+                    <span id="speedDisplay" class="value">5.0</span>
+                </div>
+            </div>
+            <div class="controls-hint">
+                <span>← → Jump | ↓ Slide</span>
+            </div>
+        </div>
+
+        <!-- Game Over Screen -->
+        <div id="gameOverScreen" class="menu hidden">
+            <div class="menu-content">
+                <h2 class="game-over-title">GAME OVER</h2>
+                <div class="game-over-stats">
+                    <div class="stat-row">
+                        <span class="label">Final Score</span>
+                        <span id="finalScore" class="value">0</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="label">Distance</span>
+                        <span id="finalDistance" class="value">0m</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="label">High Score</span>
+                        <span id="gameOverHighScore" class="value">0</span>
+                    </div>
+                </div>
+                <button id="restartBtn" class="btn btn-primary">RESTART</button>
+                <button id="menuBtn" class="btn btn-secondary">MENU</button>
+            </div>
+        </div>
+
+        <!-- Settings Menu -->
+        <div id="settingsMenu" class="menu hidden">
+            <div class="menu-content">
+                <h2>Settings</h2>
+                <div class="setting-group">
+                    <label class="setting-label">
+                        <input type="checkbox" id="musicToggle" checked>
+                        <span>Background Music</span>
+                    </label>
+                </div>
+                <div class="setting-group">
+                    <label class="setting-label">
+                        <input type="checkbox" id="soundToggle" checked>
+                        <span>Sound Effects</span>
+                    </label>
+                </div>
+                <div class="setting-group">
+                    <label class="setting-label">
+                        <input type="checkbox" id="particlesToggle" checked>
+                        <span>Particle Effects</span>
+                    </label>
+                </div>
+                <div class="setting-group">
+                    <label class="setting-label">
+                        <input type="range" id="volumeSlider" min="0" max="100" value="70">
+                        <span>Volume</span>
+                    </label>
+                </div>
+                <button id="closeSettingsBtn" class="btn btn-primary">BACK</button>
+            </div>
+        </div>
+
+        <!-- Pause Menu -->
+        <div id="pauseMenu" class="menu hidden">
+            <div class="menu-content">
+                <h2>Game Paused</h2>
+                <button id="resumeBtn" class="btn btn-primary">RESUME</button>
+                <button id="pauseMenuBtn" class="btn btn-secondary">MENU</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Three.js Library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+    <!-- GSAP for Animations -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+
+    <!-- Game Scripts -->
+    <script type="module" src="main.js"></script>
+    <script>
+        // Simple debug script to test button functionality
+        console.log('=== PAGE LOADING ===');
+        console.log('Page loaded. Testing buttons...');
+        
+        function showDebug(msg) {
+            const d = document.getElementById('debugStatus');
+            if (d) d.innerHTML += msg + '<br>';
+            console.log(msg);
+        }
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            showDebug('DOM ready');
+            setTimeout(() => {
+                const startBtn = document.getElementById('startBtn');
+                const settingsBtn = document.getElementById('settingsBtn');
+                showDebug('Start Button: ' + (startBtn ? 'EXISTS' : 'MISSING'));
+                showDebug('Settings Button: ' + (settingsBtn ? 'EXISTS' : 'MISSING'));
+                
+                if (startBtn) {
+                    showDebug('Testing START click handler...');
+                    startBtn.onclick = function(e) {
+                        showDebug('START BUTTON CLICKED (onclick)');
+                        e.stopPropagation();
+                    };
+                }
+                
+                if (settingsBtn) {
+                    settingsBtn.onclick = function(e) {
+                        showDebug('SETTINGS BUTTON CLICKED (onclick)');
+                        e.stopPropagation();
+                    };
+                }
+                
+                // Also add to window for manual testing
+                window.testStartBtn = function() {
+                    showDebug('TEST: Calling startBtn click');
+                    startBtn?.click();
+                };
+                
+                window.testSettingsBtn = function() {
+                    showDebug('TEST: Calling settingsBtn click');
+                    settingsBtn?.click();
+                };
+                
+            }, 100);
+        });
+        
+        // Log any errors
+        window.addEventListener('error', function(e) {
+            const d = document.getElementById('debugStatus');
+            if (d) d.innerHTML += 'ERROR: ' + e.message + '<br>';
+            console.error('Global error:', e);
+        });
+    </script>
+</body>
+</html>
